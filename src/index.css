@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette */
+  --color-deep-peacock-teal: #17464A;
+  --color-on-deep-peacock-teal: #FFFFFF;
+  --color-muted-sage-green: #718477;
+  --color-terracotta: #91433D;
+  --color-on-terracotta: #FFFFFF;
+  --color-antique-gold: #B99B60;
+  --color-warm-beige: #E5D8BB;
+  --color-on-warm-beige: #292B2A;
+  --color-charcoal: #292B2A;
+
+  --color-primary: #17464A;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #F4FEFF;
+  --color-on-primary-container: #01363A;
+
+  --color-secondary: #91433D;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFEDEB;
+  --color-on-secondary-container: #5A1A17;
+
+  --color-tertiary: #718477;
+  --color-on-tertiary: #161616;
+  --color-tertiary-container: #E1F6E6;
+  --color-on-tertiary-container: #23342A;
+
+  --color-surface: #FFFFFF;
+  --color-on-surface: #292B2A;
+  --color-on-surface-muted: #5D5F5F;
+  --color-surface-container-low: #FCFCFC;
+  --color-surface-container: #F0F1F0;
+  --color-outline: #DCE4E4;
+  --color-outline-strong: #8F9191;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+
+  /* Typography */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-headline: "Playfair Display", Georgia, serif;
+  --font-title: "Outfit", sans-serif;
+  --font-body: "Outfit", sans-serif;
+  --font-label: "Outfit", sans-serif;
+  --font-accent: "Pangolin", cursive, sans-serif;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  /* Transitions */
+  --duration-state-change: 180ms;
+  --duration-card-hover: 280ms;
+  --ease-state-change: ease-out;
+  --ease-card-hover: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Custom Type Scale Utilities matching Stitch tokens */
+.text-display-xl {
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  line-height: 1.09;
+  letter-spacing: -1.5px;
+  font-weight: 700;
+}
+
+.text-display-lg {
+  font-size: clamp(1.875rem, 3.3vw, 3rem);
+  line-height: 1.125;
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+
+.text-headline-lg {
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  line-height: 1.22;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+
+.text-headline-md {
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.25px;
+  font-weight: 600;
+}
+
+.text-title-lg {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+.text-title-md {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-size: 15px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.text-body-sm {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  font-weight: 600;
+}
+
+.text-label-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.text-accent-note {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.25px;
+  font-weight: 400;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes heroSettle {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 28s linear infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-hero-settle {
+  animation: heroSettle 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-marquee,
+  .animate-hero-settle {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+button,
+a,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Navigation drawer */
+@keyframes drawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.animate-drawer-in { animation: drawerIn 280ms cubic-bezier(0.2, 0, 0, 1); }
+.animate-fade-in { animation: fadeIn 280ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-drawer-in, .animate-fade-in { animation: none; }
+}
