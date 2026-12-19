@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
 import { MAX_QTY, totalsFor } from '../../shared/catalog.js';
 import { STUDIO_IMAGES } from '../data/studioData';
 import { rupees } from '../lib/format';
@@ -35,12 +35,45 @@ export const LoadError = ({ onRetry }: { onRetry: () => void }) => (
   </div>
 );
 
-export const Field = ({ label, id, ...input }: InputHTMLAttributes<HTMLInputElement> & { label: string; id: string }) => (
+interface FieldExtras {
+  label: string;
+  id: string;
+  /** Red message under the field. */
+  error?: string;
+  /** Neutral or amber helper line under the field. `tone="warn"` for a heads-up that does not block anything. */
+  help?: ReactNode;
+  tone?: 'info' | 'warn' | 'ok';
+}
+
+const TONES = { info: 'text-on-surface-muted', warn: 'text-amber-700', ok: 'text-green-700' } as const;
+
+function Under({ id, error, help, tone = 'info' }: Pick<FieldExtras, 'id' | 'error' | 'help' | 'tone'>) {
+  if (error) return <p id={`${id}-msg`} role="alert" className="font-body text-body-sm text-error">{error}</p>;
+  if (help) return <p id={`${id}-msg`} className={`font-body text-body-sm ${TONES[tone]}`}>{help}</p>;
+  return null;
+}
+
+const invalid = (error?: string) => (error ? 'border-error focus:border-error focus:ring-error' : '');
+
+export const Field = ({ label, id, error, help, tone, list, ...input }: InputHTMLAttributes<HTMLInputElement> & FieldExtras) => (
   <div className="flex flex-col gap-1 min-w-0">
     <label htmlFor={id} className="font-label text-label-lg text-on-surface">
       {label}
     </label>
-    <input id={id} name={id} className={fieldClass} {...input} />
+    <input id={id} name={id} list={list} aria-invalid={Boolean(error)} aria-describedby={error || help ? `${id}-msg` : undefined} className={`${fieldClass} ${invalid(error)}`} {...input} />
+    <Under id={id} error={error} help={help} tone={tone} />
+  </div>
+);
+
+export const SelectField = ({ label, id, error, help, tone, children, ...select }: SelectHTMLAttributes<HTMLSelectElement> & FieldExtras) => (
+  <div className="flex flex-col gap-1 min-w-0">
+    <label htmlFor={id} className="font-label text-label-lg text-on-surface">
+      {label}
+    </label>
+    <select id={id} name={id} aria-invalid={Boolean(error)} aria-describedby={error || help ? `${id}-msg` : undefined} className={`${fieldClass} ${invalid(error)}`} {...select}>
+      {children}
+    </select>
+    <Under id={id} error={error} help={help} tone={tone} />
   </div>
 );
 

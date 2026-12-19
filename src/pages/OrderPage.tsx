@@ -33,7 +33,8 @@ export function OrderPage({ order, onShop }: { order: OrderConfirmation; onShop:
           ))}
         </ul>
         <Totals {...order} />
-        <p>Delivery: {order.address}, {order.city} - {order.pincode}</p>
+        <p>Delivery: {[order.address, order.area, order.city, order.state].filter(Boolean).join(', ')} - {order.pincode}</p>
+        {order.paymentStatus !== 'verifying' && <p className="text-on-surface-muted">Details email pe bhej di gayi hain: {order.email}</p>}
       </div>
       <button type="button" onClick={onShop} className={primaryButton}>Aur gifts dekhein</button>
       {whatsapp.enabled && (

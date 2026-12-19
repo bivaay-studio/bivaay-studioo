@@ -1,4 +1,5 @@
 import { checkoutConfig, contact, createOrder, razorpayWebhook, verifyPayment } from './checkout.js';
+import { lookupPin } from './pincode.js';
 import { review } from './review.js';
 
 const POST = { '/api/checkout': createOrder, '/api/verify-payment': verifyPayment, '/api/contact': contact, '/api/review': review };
@@ -6,14 +7,16 @@ const POST = { '/api/checkout': createOrder, '/api/verify-payment': verifyPaymen
 export const devApi = (env) => {
   const use = (server) => {
     server.middlewares.use(async (req, res, next) => {
-      const path = req.url.split('?')[0];
+      const [path, query = ''] = req.url.split('?');
       const webhook = path === '/api/razorpay-webhook';
-      if (!POST[path] && !webhook) return next();
+      const pincode = path === '/api/pincode';
+      if (!POST[path] && !webhook && !pincode) return next();
       const send = ({ status, json }) => {
         res.writeHead(status, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(json));
       };
       if (req.method === 'GET' && path === '/api/checkout') return send(checkoutConfig(env));
+      if (req.method === 'GET' && pincode) return send(await lookupPin(new URLSearchParams(query).get('pin')));
       if (req.method !== 'POST') return send({ status: 405, json: { ok: false } });
       try {
         let raw = '';

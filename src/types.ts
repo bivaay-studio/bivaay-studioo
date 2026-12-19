@@ -88,7 +88,10 @@ export interface OrderConfirmation {
   phone: string;
   email: string;
   address: string;
+  /** Area / town / post office name (optional). */
+  area?: string;
   city: string;
+  state?: string;
   pincode: string;
   giftWrap: boolean;
   giftMessage: string;
