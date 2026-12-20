@@ -17,3 +17,15 @@ Copy `.env.example` to `.env.local`, fill it in, then `npm install` and `npm run
 2. Account & Settings > Webhooks > Add. URL: `https://YOUR-SITE.vercel.app/api/razorpay-webhook`. Secret: any long random text, the same value goes in `RAZORPAY_WEBHOOK_SECRET`. Tick **order.paid** and **payment.failed**.
 3. Add all the variables in Vercel > Project > Settings > Environment Variables, then redeploy.
 4. Going live later: generate Live keys, create the webhook again in Live Mode (webhooks do not carry over), replace the three values.
+
+## Emails
+
+`npm run email:preview` writes sample order emails to `email-preview/`. Open the .html files in a browser.
+
+Product pictures in emails come from `/api/product-image?id=<product id>`, which works for Cloudinary links, site paths and pictures stored inside Firestore.
+
+### Keeping emails out of Spam
+
+* The emails have a plain-text version, a clear sender, a Reply-To, no tracking links and no all-caps subject lines.
+* Gmail sending works, but a mail service on your own domain is better. Create a free account with a service such as Brevo or Resend, add the DNS records it shows (SPF, DKIM, and a DMARC record) in your domain's DNS, and fill `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` and `ORDER_TO_EMAIL` in Vercel.
+* Test any change with https://www.mail-tester.com : send one order email to the address it shows and read the score.

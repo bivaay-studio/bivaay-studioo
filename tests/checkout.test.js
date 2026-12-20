@@ -4,6 +4,9 @@ import { beforeEach, describe, it } from 'node:test';
 import { checkoutConfig, createOrder, razorpayWebhook, verifyPayment } from '../server/checkout.js';
 import { mailer } from '../server/mail.js';
 import { lookupPin } from '../server/pincode.js';
+import { productImage, thumbnailUrl } from '../server/productImage.js';
+import { buildMails } from '../server/orderMail.js';
+import { fromAddress } from '../server/mail.js';
 
 const ENV = {
   VITE_FIREBASE_PROJECT_ID: 'p', VITE_FIREBASE_API_KEY: 'k',
@@ -309,3 +312,68 @@ describe('PIN code lookup', () => {
   });
 });
 
+
+describe('email design', () => {
+  const order = {
+    orderId: 'BIV-1', customerName: 'Asha', phone: '9876543210', email: 'a@b.co', address: '12 MG Road', area: '', city: 'Pune', state: 'Maharashtra', pincode: '411001',
+    giftWrap: true, giftMessage: 'Hi', createdAt: '1 Jan 2027', subtotal: 1000, wrapFee: 0, shippingFee: 0, total: 1000,
+    items: [{ productId: 'p1', name: 'Coaster', variant: 'Standard', qty: 2, price: 500, personalisationNote: '' }],
+  };
+  it('shows a picture for each item, served by our own image address', () => {
+    const { customer } = buildMails({ ORDER_TO_EMAIL: 'o@x.in', GMAIL_USER: 'g@x.in' }, order, 'paid', { paymentId: 'pay_1' });
+    assert.ok(customer.html.includes('https://bivaay.shop/api/product-image?id=p1'));
+    assert.ok(customer.html.includes('alt="Coaster"'));
+    assert.ok(!customer.html.includes('(Standard)') && !customer.html.includes('>Standard<'));
+  });
+  it('uses SITE_URL when set, and shows free gift wrap', () => {
+    const { customer } = buildMails({ SITE_URL: 'https://example.test/', GMAIL_USER: 'g@x.in' }, order, 'paid', {});
+    assert.ok(customer.html.includes('https://example.test/api/product-image?id=p1'));
+    assert.match(customer.text, /Gift wrap.*Free/);
+  });
+  it('has a plain text part and tells the owner how to send the DTDC id', () => {
+    const { admin } = buildMails({ GMAIL_USER: 'g@x.in' }, order, 'paid', {});
+    assert.match(admin.text, /DTDC tracking ID/);
+    assert.equal(admin.replyTo, 'a@b.co');
+  });
+  it('sender: Gmail by default, MAIL_FROM when set', () => {
+    assert.equal(fromAddress({ GMAIL_USER: 'g@x.in' }), '"Bivaay Studio" <g@x.in>');
+    assert.equal(fromAddress({ MAIL_FROM: 'Bivaay Studio <orders@bivaay.shop>' }), 'Bivaay Studio <orders@bivaay.shop>');
+  });
+});
+
+describe('product image address for emails', () => {
+  const imgEnv = { VITE_FIREBASE_PROJECT_ID: 'p', VITE_FIREBASE_API_KEY: 'k' };
+  const doc = (first) => json({ fields: { images: { arrayValue: { values: first ? [{ stringValue: first }] : [] } } } });
+  const png = Buffer.from('iVBORw0KGgo=', 'base64');
+  const jpgResponse = (type = 'image/jpeg') => new Response(png, { status: 200, headers: { 'content-type': type } });
+
+  it('decodes pictures stored inside the database', async () => {
+    const out = await productImage('p1', imgEnv, async () => doc(`data:image/jpeg;base64,${png.toString('base64')}`));
+    assert.equal(out.status, 200);
+    assert.equal(out.type, 'image/jpeg');
+    assert.deepEqual(out.body, png);
+  });
+  it('fetches a small version of a Cloudinary picture', async () => {
+    const urls = [];
+    const out = await productImage('p1', imgEnv, async (u) => { urls.push(String(u)); return urls.length === 1 ? doc('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_1000/v1/a.jpg') : jpgResponse(); });
+    assert.equal(out.status, 200);
+    assert.equal(urls[1], 'https://res.cloudinary.com/demo/image/upload/w_240,h_240,c_fill,q_auto,f_jpg/v1/a.jpg');
+  });
+  it('adds the site name to a picture that is only a path', async () => {
+    const urls = [];
+    await productImage('p1', imgEnv, async (u) => { urls.push(String(u)); return urls.length === 1 ? doc('/images/logo.jpg') : jpgResponse(); });
+    assert.equal(urls[1], 'https://bivaay.shop/images/logo.jpg');
+  });
+  it('404 when the product has no picture, 400 for a strange id, 404 for non-https addresses', async () => {
+    assert.equal((await productImage('p1', imgEnv, async () => doc(''))).status, 404);
+    assert.equal((await productImage('../x', imgEnv, async () => doc(''))).status, 400);
+    assert.equal((await productImage('p1', imgEnv, async () => doc('http://evil.test/a.jpg'))).status, 404);
+  });
+  it('does not pass on something that is not an image', async () => {
+    const out = await productImage('p1', imgEnv, async (u) => (String(u).includes('firestore') ? doc('https://cdn.test/a.jpg') : new Response('<html>', { headers: { 'content-type': 'text/html' } })));
+    assert.equal(out.status, 404);
+  });
+  it('only changes Cloudinary addresses', () => {
+    assert.equal(thumbnailUrl('https://cdn.test/a.jpg'), 'https://cdn.test/a.jpg');
+  });
+});

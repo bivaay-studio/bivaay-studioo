@@ -10,11 +10,18 @@ export function variantsOf(p) {
   return Object.fromEntries(valid.length ? valid.map(([n, v], i) => [n, i === 0 ? p.price : Number(v)]) : [['Standard', p.price]]);
 }
 
-/** null means the admin has not added any product yet. Throws if Firebase cannot be read. */
-export async function fetchProducts(env, fields = []) {
+/** REST address of the products collection, or null when Firebase is not configured. */
+export function productsBase(env) {
   const { VITE_FIREBASE_PROJECT_ID: project, VITE_FIREBASE_API_KEY: key, VITE_FIREBASE_DATABASE_ID: db } = env;
   if (!project || !key) return null;
-  const BASE = `https://firestore.googleapis.com/v1/projects/${project}/databases/${db || '(default)'}/documents/stores/main/products`;
+  return { url: `https://firestore.googleapis.com/v1/projects/${project}/databases/${db || '(default)'}/documents/stores/main/products`, key };
+}
+
+/** null means the admin has not added any product yet. Throws if Firebase cannot be read. */
+export async function fetchProducts(env, fields = []) {
+  const base = productsBase(env);
+  if (!base) return null;
+  const { url: BASE, key } = base;
   const mask = fields.map((f) => `&mask.fieldPaths=${f}`).join('');
   // Firestore returns at most `pageSize` documents per request, so keep asking until there are no more pages.
   const documents = [];
