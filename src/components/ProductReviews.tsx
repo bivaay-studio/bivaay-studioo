@@ -124,7 +124,7 @@ export function ProductReviews({ product }: { product: Product }) {
             <div role="status" className="flex flex-col items-start gap-3 rounded-md bg-surface p-5">
               <Icon name="favorite" filled className="text-headline-md text-secondary" />
               <p className="font-accent text-accent-note text-primary">Shukriya! Aapka review mil gaya.</p>
-              <p className="font-body text-body-sm text-on-surface-muted">Ye ab is page par dikh raha hai. Hum aapke email par bhi baat kar sakte hain.</p>
+              <p className="font-body text-body-sm text-on-surface-muted">Check hone ke baad ye is page par dikhega. Hum aapke email par bhi baat kar sakte hain.</p>
               <button type="button" onClick={() => setThanks(false)} className="font-label text-label-lg text-primary underline cursor-pointer">
                 Ek aur review likhein
               </button>

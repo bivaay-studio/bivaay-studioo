@@ -47,7 +47,7 @@ export default function App() {
   const [storedCart, setCart] = useStored<CartItem[]>(CART_STORAGE_KEY, []);
   const [wishlistIds, setWishlistIds] = useStored<string[]>(WISHLIST_STORAGE_KEY, []);
   const [orders, setOrders] = useStored<OrderConfirmation[]>(ORDERS_STORAGE_KEY, []);
-  const [giftWrap, setGiftWrap] = useStored('bivaay_studio_giftwrap_v1', true);
+  const [giftWrap, setGiftWrap] = useStored('bivaay_studio_giftwrap_v2', false);
   const catalog = useCatalog();
   const { products } = catalog;
   const whatsapp = useWhatsApp();

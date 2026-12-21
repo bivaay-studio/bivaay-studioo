@@ -34,7 +34,7 @@ export async function submitReview(input: ReviewInput, honeypot = ''): Promise<v
 
   const reviewRef = doc(collection(db, 'stores/main/reviews'));
   const batch = writeBatch(db);
-  batch.set(reviewRef, { ...review, visible: true, verified: false, source: 'customer', createdAt: serverTimestamp() });
+  batch.set(reviewRef, { ...review, visible: false, verified: false, source: 'customer', createdAt: serverTimestamp() });
   batch.set(doc(db, 'stores/main/reviewContacts', reviewRef.id), { reviewId: reviewRef.id, email, createdAt: serverTimestamp() });
 
   try {

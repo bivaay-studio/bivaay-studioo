@@ -201,26 +201,24 @@ describe('forged or broken payment reports', () => {
 });
 
 describe('failed payment', () => {
-  it('emails owner and customer with PAYMENT FAILED, once, even for repeated failures', async () => {
+  it('emails only the owner with PAYMENT FAILED, once, even for repeated failures', async () => {
     const { payment } = await place();
     const id = payment.razorpayOrderId;
     await hook('payment.failed', id, { id: 'pay_f1', error_description: 'Payment declined by bank' });
     await hook('payment.failed', id, { id: 'pay_f2', error_description: 'Payment declined by bank' });
-    assert.equal(sent.length, 2);
+    assert.equal(sent.length, 1);
     assert.match(to('owner@gmail.com')[0].subject, /^PAYMENT FAILED: BIV-/);
-    assert.match(to('asha@example.com')[0].text, /did not go through|failed/);
-    assert.match(to('asha@example.com')[0].text, /declined by bank/);
-    assert.ok(!to('asha@example.com')[0].subject.includes('confirmed'));
+    assert.equal(to('asha@example.com').length, 0);
   });
 
-  it('fail then retry succeeds: customer gets the failed mail, then the PAID confirmation', async () => {
+  it('fail then retry succeeds: only the owner is told, then the PAID confirmation', async () => {
     const { payment } = await place();
     const id = payment.razorpayOrderId;
     await hook('payment.failed', id, { id: 'pay_f1' });
     markPaid(id);
     await verifyPayment(paySig(id, 'pay_2'), ENV);
-    assert.equal(sent.length, 4);
-    assert.match(to('asha@example.com')[1].subject, /Order confirmed/);
+    assert.equal(sent.length, 3);
+    assert.match(to('asha@example.com')[0].subject, /Order confirmed/);
   });
 
   it('a late "failed" event after the order is already paid sends nothing', async () => {
@@ -258,11 +256,11 @@ describe('Razorpay rejects the request', () => {
 
 describe('payments not set up yet', () => {
   const env = { ...ENV, RAZORPAY_KEY_ID: '', RAZORPAY_KEY_SECRET: '' };
-  it('emails owner and customer "payment pending"', async () => {
+  it('emails only the owner "payment pending"', async () => {
     const res = await createOrder(cart, env);
     assert.equal(res.json.order.paymentStatus, 'pending');
-    assert.equal(sent.length, 2);
-    assert.match(to('asha@example.com')[0].text, /PENDING/);
+    assert.equal(sent.length, 1);
+    assert.equal(to('asha@example.com').length, 0);
   });
   it('fails the order (and mails nobody) if the owner cannot be emailed', async () => {
     mailDown = true;

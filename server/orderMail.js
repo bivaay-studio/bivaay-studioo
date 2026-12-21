@@ -200,6 +200,7 @@ export function buildMails(env, o, status, meta = {}) {
 export async function sendOrderMails(env, order, status, meta) {
   const mails = buildMails(env, order, status, meta);
   if (!(await sendMail(env, mails.admin))) return false;
-  await sendMail(env, mails.customer);
+  // Only a successful payment emails the customer, so nobody can use the shop to mail a stranger.
+  if (status === 'paid') await sendMail(env, mails.customer);
   return true;
 }

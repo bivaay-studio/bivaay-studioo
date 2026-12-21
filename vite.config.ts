@@ -8,6 +8,7 @@ import {devApi} from './server/devApi.js';
 export default defineConfig(({mode}) => {
   const env = {...process.env, ...loadEnv(mode, process.cwd(), '')};
   return {
+    define: { __TURNSTILE_SITE_KEY__: JSON.stringify(env.TURNSTILE_SITE_KEY ?? '') },
     plugins: [
       react(),
       tailwindcss(),

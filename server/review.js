@@ -47,7 +47,7 @@ export async function review(body, env) {
       '',
       text,
       '',
-      'It is already live in the shop. To hide, edit or delete it: Admin > Reviews.',
+      'It is hidden until you approve it. To show, edit or delete it: Admin > Reviews.',
       `Reply to this email to write back to ${name}.`,
     ].join('\n'),
   });
